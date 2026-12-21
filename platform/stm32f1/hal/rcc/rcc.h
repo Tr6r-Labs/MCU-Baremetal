@@ -82,6 +82,17 @@ typedef struct {
 #define USART2_DIS_CLOCK() (RCC->APB1ENR &= ~(1U << 17))	// Disable clock for USART2
 #define USART3_DIS_CLOCK() (RCC->APB1ENR &= ~(1U << 18))	// Disable clock for USART3
 
+// TIMER Control Clock
+#define TIMER1_EN_CLOCK() (RCC->APB2ENR |= (1U << 11))
+#define TIMER2_EN_CLOCK() (RCC->APB1ENR |= (1U << 0))
+#define TIMER3_EN_CLOCK() (RCC->APB1ENR |= (1U << 1))
+#define TIMER4_EN_CLOCK() (RCC->APB1ENR |= (1U << 2))
+
+#define TIMER1_DIS_CLOCK() (RCC->APB2ENR &= ~(1U << 11))
+#define TIMER2_DIS_CLOCK() (RCC->APB1ENR &= ~(1U << 0))
+#define TIMER3_DIS_CLOCK() (RCC->APB1ENR &= ~(1U << 1))
+#define TIMER4_DIS_CLOCK() (RCC->APB1ENR &= ~(1U << 2))
+
 typedef enum {
 	RCC_CLOCK_LOW,		 // HSE: 8 MHz
 	RCC_CLOCK_MEDIUM,	 // HSE 8 MHz x 4: 32 MHz
