@@ -61,6 +61,10 @@ void GPIO_WritePin(GPIO_TypeDef *Instance, GPIO_Pin_t Pin, GPIO_State_t State) {
 	}
 }
 
+GPIO_State_t GPIO_ReadPin(GPIO_TypeDef *Instance, GPIO_Pin_t Pin) {
+	return (Instance->IDR & (1U << Pin)) ? GPIO_HIGH : GPIO_LOW;
+}
+
 void GPIO_Write_Toggle(GPIO_TypeDef *Instance, GPIO_Pin_t Pin) {
 	Instance->ODR ^= (1U << Pin);
 }
