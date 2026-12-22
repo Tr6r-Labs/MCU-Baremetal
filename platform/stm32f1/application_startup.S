@@ -23,8 +23,28 @@ g_pfnVectors:
     .word PendSV_Handler   /* PendSV */
     .word SysTick_Handler  /* SysTick */
 
-    /* External IRQ 0–36 */
-    .rept 37
+    /* External IRQ 0–5 */
+    .rept 6
+    .word Default_Handler
+    .endr
+
+    /* External IRQ 6–10 */
+    .word EXTI0_IRQHandler
+    .word EXTI1_IRQHandler
+    .word EXTI2_IRQHandler
+    .word EXTI3_IRQHandler
+    .word EXTI4_IRQHandler
+
+    /* External IRQ 11–22 */
+    .rept 12
+    .word Default_Handler
+    .endr
+
+    /* External IRQ 23 */
+    .word EXTI9_5_IRQHandler
+
+    /* External IRQ 24–36 */
+    .rept 13
     .word Default_Handler
     .endr
 
@@ -32,6 +52,9 @@ g_pfnVectors:
     .word USART1_IRQHandler
     .word USART2_IRQHandler
     .word USART3_IRQHandler
+
+    /* External IRQ 40 */
+    .word EXTI15_10_IRQHandler
 
 .section .text.Reset_Handler, "ax", %progbits
 .balign 4
