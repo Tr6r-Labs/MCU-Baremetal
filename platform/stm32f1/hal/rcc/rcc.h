@@ -93,6 +93,13 @@ typedef struct {
 #define TIMER3_DIS_CLOCK() (RCC->APB1ENR &= ~(1U << 1))
 #define TIMER4_DIS_CLOCK() (RCC->APB1ENR &= ~(1U << 2))
 
+// ADC Control Clock
+#define ADC1_EN_CLOCK() (RCC->APB2ENR |= (1U << 9))
+#define ADC2_EN_CLOCK() (RCC->APB2ENR |= (1U << 10))
+
+#define ADC1_DIS_CLOCK() (RCC->APB2ENR &= ~(1U << 9))
+#define ADC2_DIS_CLOCK() (RCC->APB2ENR &= ~(1U << 10))
+
 typedef enum {
 	RCC_CLOCK_LOW,		 // HSE: 8 MHz
 	RCC_CLOCK_MEDIUM,	 // HSE 8 MHz x 4: 32 MHz
