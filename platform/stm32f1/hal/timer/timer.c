@@ -6,6 +6,8 @@ static int TIMER_DisableClock(TIMER_TypeDef *Instance);
 static int TIMER_Base_Init(TIMER_TypeDef *Instance, uint16_t prescaler, uint16_t period);
 static int TIMER_PWM_Init(TIMER_TypeDef *Instance, uint16_t prescaler, uint16_t period);
 static int TIMER_PWM_InitPin(TIMER_TypeDef *Instance, TIMER_Channel_t channel);
+static int TIMER_Encoder_Init(TIMER_TypeDef *Instance, uint16_t period, bool two_channel);
+static int TIMER_Encoder_InitPin(TIMER_TypeDef *Instance, bool two_channel);
 
 static int TIMER_PWM_Init(TIMER_TypeDef *Instance, uint16_t prescaler, uint16_t period) {
 	Instance->CR1 = 0U;
@@ -44,6 +46,10 @@ int TIMER_Init(TIMER_TypeDef *Instance, TIMER_Mode_t mode, uint16_t prescaler, u
 		return TIMER_Base_Init(Instance, prescaler, period);
 	case TIMER_MODE_PWM:
 		return TIMER_PWM_Init(Instance, prescaler, period);
+	case TIMER_MODE_ENCODER_SINGLE:
+		return TIMER_Encoder_Init(Instance, period, false);
+	case TIMER_MODE_ENCODER_QUADRATURE:
+		return TIMER_Encoder_Init(Instance, period, true);
 	default:
 		return HAL_INVALID;
 	}
@@ -120,6 +126,10 @@ void TIMER_SetCounter(TIMER_TypeDef *Instance, uint16_t value) {
 
 uint16_t TIMER_GetPeriod(TIMER_TypeDef *Instance) {
 	return (uint16_t)Instance->ARR;
+}
+
+bool TIMER_Encoder_IsDown(TIMER_TypeDef *Instance) {
+	return (Instance->CR1 & TIMER_CR1_DIR) != 0U;
 }
 
 void TIMER_PWM_SetDuty(TIMER_TypeDef *Instance, TIMER_Channel_t channel, uint16_t duty) {
@@ -269,4 +279,60 @@ static int TIMER_PWM_InitPin(TIMER_TypeDef *Instance, TIMER_Channel_t channel) {
 	}
 
 	return GPIO_Init(port, pin, GPIO_MODE_OUTPUT_50MHz, GPIO_CNF_AF_PP);
+}
+
+static int TIMER_Encoder_InitPin(TIMER_TypeDef *Instance, bool two_channel) {
+	GPIO_TypeDef *port;
+	GPIO_Pin_t pin1;
+	GPIO_Pin_t pin2;
+
+	if (Instance == TIMER1) {
+		port = GPIOA;
+		pin1 = GPIO_PIN_8;
+		pin2 = GPIO_PIN_9;
+	}
+	else if (Instance == TIMER2) {
+		port = GPIOA;
+		pin1 = GPIO_PIN_0;
+		pin2 = GPIO_PIN_1;
+	}
+	else if (Instance == TIMER3) {
+		port = GPIOA;
+		pin1 = GPIO_PIN_6;
+		pin2 = GPIO_PIN_7;
+	}
+	else if (Instance == TIMER4) {
+		port = GPIOB;
+		pin1 = GPIO_PIN_6;
+		pin2 = GPIO_PIN_7;
+	}
+	else {
+		return HAL_INVALID;
+	}
+
+	if (GPIO_Init(port, pin1, GPIO_MODE_INPUT, GPIO_CNF_INPUT_FLOATING) != HAL_OK) {
+		return HAL_NG;
+	}
+	if (!two_channel) {
+		return HAL_OK;
+	}
+	return GPIO_Init(port, pin2, GPIO_MODE_INPUT, GPIO_CNF_INPUT_FLOATING);
+}
+
+static int TIMER_Encoder_Init(TIMER_TypeDef *Instance, uint16_t period, bool two_channel) {
+	Instance->CR1	= 0U;
+	Instance->PSC	= 0U;
+	if (two_channel) {
+		Instance->SMCR	= TIMER_SMCR_SMS_ENCODER3;
+		Instance->CCMR1 = TIMER_CCMR1_CC1S_TI1 | TIMER_CCMR1_CC2S_TI2;
+	}
+	else {
+		Instance->SMCR	= TIMER_SMCR_SMS_ENCODER1;
+		Instance->CCMR1 = TIMER_CCMR1_CC1S_TI1;
+	}
+	Instance->CCER &= ~(TIMER_CCER_CC1P | TIMER_CCER_CC2P);
+	Instance->ARR = period;
+	Instance->CNT = 0U;
+
+	return TIMER_Encoder_InitPin(Instance, two_channel);
 }

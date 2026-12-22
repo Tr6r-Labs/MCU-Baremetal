@@ -28,6 +28,13 @@
 #define TIMER_CCER_CC3E		(1U << 8)
 #define TIMER_CCER_CC4E		(1U << 12)
 
+#define TIMER_SMCR_SMS_ENCODER1 (1U << 0)
+#define TIMER_SMCR_SMS_ENCODER3 (3U << 0)
+#define TIMER_CCMR1_CC1S_TI1	(1U << 0)
+#define TIMER_CCMR1_CC2S_TI2	(1U << 8)
+#define TIMER_CCER_CC1P			(1U << 1)
+#define TIMER_CCER_CC2P			(1U << 5)
+
 typedef struct {
 	volatile uint32_t CR1;
 	volatile uint32_t CR2;
@@ -66,7 +73,8 @@ typedef enum {
 typedef enum {
 	TIMER_MODE_BASE,
 	TIMER_MODE_PWM,
-	TIMER_MODE_ENCODER,
+	TIMER_MODE_ENCODER_SINGLE,
+	TIMER_MODE_ENCODER_QUADRATURE,
 } TIMER_Mode_t;
 
 typedef struct {
@@ -83,5 +91,6 @@ void TIMER_SetCounter(TIMER_TypeDef *Instance, uint16_t value);
 uint16_t TIMER_GetPeriod(TIMER_TypeDef *Instance);
 int TIMER_PWM_SetChannel(TIMER_TypeDef *Instance, TIMER_Channel_t channel, uint16_t duty);
 void TIMER_PWM_SetDuty(TIMER_TypeDef *Instance, TIMER_Channel_t channel, uint16_t duty);
+bool TIMER_Encoder_IsDown(TIMER_TypeDef *Instance);
 
 #endif	  //__TIMER__
