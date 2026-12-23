@@ -1,5 +1,5 @@
-#ifndef __TIMER__
-#define __TIMER__
+#ifndef __TIMER_SYS__
+#define __TIMER_SYS__
 
 #include <stdint.h>
 
@@ -13,4 +13,4 @@ private:
 	uint32_t period_;
 };
 
-#endif	  //__TIMER__
+#endif	  //__TIMER_SYS__

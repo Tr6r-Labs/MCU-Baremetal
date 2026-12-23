@@ -4,7 +4,7 @@
 extern "C" {
 #include "baros.h"
 }
-#include "timer.h"
+#include "soft_timer.h"
 
 #define MAX_EVENTS 8
 

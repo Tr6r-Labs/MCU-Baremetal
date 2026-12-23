@@ -2,7 +2,7 @@ extern "C" {
 #include "baros.h"
 }
 
-#include "timer.h"
+#include "soft_timer.h"
 
 void Timer::set_period(uint32_t ms) {
 	period_ = ms;
