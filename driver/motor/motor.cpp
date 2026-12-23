@@ -1,5 +1,9 @@
 #include "motor.h"
 
+Motor::Motor() {}
+
+Motor::~Motor() {}
+
 static uint16_t duty_from_percent(uint16_t period, uint8_t percent) {
 	if (percent > 100U) {
 		percent = 100U;
