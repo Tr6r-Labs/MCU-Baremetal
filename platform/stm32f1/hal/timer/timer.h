@@ -34,6 +34,8 @@
 #define TIMER_CCMR1_CC2S_TI2	(1U << 8)
 #define TIMER_CCER_CC1P			(1U << 1)
 #define TIMER_CCER_CC2P			(1U << 5)
+#define TIMER_CCER_CC3P			(1U << 9)
+#define TIMER_CCER_CC4P			(1U << 13)
 
 typedef struct {
 	volatile uint32_t CR1;

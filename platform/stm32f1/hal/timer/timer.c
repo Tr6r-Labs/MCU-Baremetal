@@ -1,5 +1,6 @@
 #include "timer.h"
 #include "gpio.h"
+#include "exti.h"
 
 static int TIMER_EnableClock(TIMER_TypeDef *Instance);
 static int TIMER_DisableClock(TIMER_TypeDef *Instance);
@@ -77,28 +78,28 @@ int TIMER_PWM_SetChannel(TIMER_TypeDef *Instance, TIMER_Channel_t channel, uint1
 		Instance->CCMR1 &= ~(7U << 4);
 		Instance->CCMR1 |= (TIMER_CCMR_OCM_PWM1 << 4) | TIMER_CCMR1_OC1PE;
 		Instance->CCR1 = duty;
-		Instance->CCER |= TIMER_CCER_CC1E;
+		Instance->CCER |= TIMER_CCER_CC1E | TIMER_CCER_CC1P;
 		break;
 
 	case TIMER_CH2:
 		Instance->CCMR1 &= ~(7U << 12);
 		Instance->CCMR1 |= (TIMER_CCMR_OCM_PWM1 << 12) | TIMER_CCMR1_OC2PE;
 		Instance->CCR2 = duty;
-		Instance->CCER |= TIMER_CCER_CC2E;
+		Instance->CCER |= TIMER_CCER_CC2E | TIMER_CCER_CC2P;
 		break;
 
 	case TIMER_CH3:
 		Instance->CCMR2 &= ~(7U << 4);
 		Instance->CCMR2 |= (TIMER_CCMR_OCM_PWM1 << 4) | TIMER_CCMR2_OC3PE;
 		Instance->CCR3 = duty;
-		Instance->CCER |= TIMER_CCER_CC3E;
+		Instance->CCER |= TIMER_CCER_CC3E | TIMER_CCER_CC3P;
 		break;
 
 	case TIMER_CH4:
 		Instance->CCMR2 &= ~(7U << 12);
 		Instance->CCMR2 |= (TIMER_CCMR_OCM_PWM1 << 12) | TIMER_CCMR2_OC4PE;
 		Instance->CCR4 = duty;
-		Instance->CCER |= TIMER_CCER_CC4E;
+		Instance->CCER |= TIMER_CCER_CC4E | TIMER_CCER_CC4P;
 		break;
 
 	default:
@@ -297,9 +298,11 @@ static int TIMER_Encoder_InitPin(TIMER_TypeDef *Instance, bool two_channel) {
 		pin2 = GPIO_PIN_1;
 	}
 	else if (Instance == TIMER3) {
-		port = GPIOA;
-		pin1 = GPIO_PIN_6;
-		pin2 = GPIO_PIN_7;
+		AFIO_EN_CLOCK();
+		AFIO->MAPR = (AFIO->MAPR & ~((7U << 24) | (3U << 10))) | (2U << 24) | (2U << 10);
+		port = GPIOB;
+		pin1 = GPIO_PIN_4;
+		pin2 = GPIO_PIN_5;
 	}
 	else if (Instance == TIMER4) {
 		port = GPIOB;
@@ -324,11 +327,11 @@ static int TIMER_Encoder_Init(TIMER_TypeDef *Instance, uint16_t period, bool two
 	Instance->PSC	= 0U;
 	if (two_channel) {
 		Instance->SMCR	= TIMER_SMCR_SMS_ENCODER3;
-		Instance->CCMR1 = TIMER_CCMR1_CC1S_TI1 | TIMER_CCMR1_CC2S_TI2;
+		Instance->CCMR1 = TIMER_CCMR1_CC1S_TI1 | TIMER_CCMR1_CC2S_TI2 | (3U << 4) | (3U << 12);
 	}
 	else {
 		Instance->SMCR	= TIMER_SMCR_SMS_ENCODER1;
-		Instance->CCMR1 = TIMER_CCMR1_CC1S_TI1;
+		Instance->CCMR1 = TIMER_CCMR1_CC1S_TI1 | (3U << 4);
 	}
 	Instance->CCER &= ~(TIMER_CCER_CC1P | TIMER_CCER_CC2P);
 	Instance->ARR = period;
